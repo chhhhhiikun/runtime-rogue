@@ -247,7 +247,7 @@ export const CARDS: Record<CardId, CardDef> = {
   compilerOptimization: {
     id: "compilerOptimization", fn: "compilerOptimization",
     signature: "compilerOptimization()",
-    description: "カード 3 枚引く。このターン手札の通常カード（属性なし）のコストを 0 にする。コスト: 2",
+    description: "カード 3 枚引く。このターン手札の通常カード（属性なし）のコストを -1（最低0）。コスト: 2",
     rarity: "fatal", attributes: ["unique"],
   },
 

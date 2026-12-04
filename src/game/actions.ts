@@ -318,7 +318,7 @@ export function applyAction(
       return `execute: 敵HPが高く不発（コンボ×${multiplier} = ${a.comboCount * multiplier}）`;
     }
     case "compilerOptimization": {
-      return `compilerOptimization: 3枚ドロー、通常カードのコスト0`;
+      return `compilerOptimization: 3枚ドロー、通常カードのコスト-1`;
     }
     case "overclockBurst": {
       const comboGain = a.upgraded ? 4 : 3;
