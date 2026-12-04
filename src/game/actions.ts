@@ -121,6 +121,7 @@ export function applyAction(
     s.player.block       = 0;
     s.energy             = s.maxEnergy + s.nextTurnExtraEnergy;
     s.nextTurnExtraEnergy = 0;
+    s.nextTurnExtraDraws = 0; // ドロー自体はworker側で実行済み
     s.comboCount         = 0;
     s.comboIncrement     = s.baseComboIncrement;
     s.asyncAwaitActive   = false;
@@ -274,7 +275,8 @@ export function applyAction(
     case "forceQuit": {
       const raw   = vulnDmg(s, a.upgraded ? 6 : 4);
       const dealt = damageEnemy(s, raw);
-      return `forceQuit: 敵に ${dealt} ダメージ、実行を終了`;
+      s.nextTurnExtraDraws = 2; // 何度使っても+2まで（再RUNでの積み増し防止）
+      return `forceQuit: 敵に ${dealt} ダメージ、次ターンのドロー+2、実行を終了`;
     }
     case "overClock": {
       const energyGain = a.upgraded ? 2 : 1;

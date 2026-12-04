@@ -181,7 +181,7 @@ export const CARDS: Record<CardId, CardDef> = {
   forceQuit: {
     id: "forceQuit", fn: "forceQuit",
     signature: "forceQuit()",
-    description: "敵に 4 ダメージ。実行を終了する。コスト: 1",
+    description: "敵に 4 ダメージ。次ターンのドロー +2（重複なし）。実行を終了する。コスト: 1",
     rarity: "common", attributes: [],
   },
   overClock: {
@@ -697,7 +697,7 @@ export const CARD_UPGRADE_DESCRIPTIONS: Partial<Record<CardId, string>> = {
   lrBlock: "ブロック +max(<span class=\"upgraded-value\">3</span>, <span class=\"upgraded-value\">6</span>-⌊combo/2⌋)。コンボが増えるほど効果ダウン。コスト: 1",
   noop: "コンボ +1、さらに<span class=\"upgraded-value\">カードを1枚ドロー</span>。コスト: 0",
   initialize: "ブロック +3。次ターン開始時エネルギー +1。コスト: <span class=\"upgraded-value\">0</span>",
-  forceQuit: "敵に <span class=\"upgraded-value\">6</span> ダメージ。実行を終了する。コスト: 1",
+  forceQuit: "敵に <span class=\"upgraded-value\">6</span> ダメージ。次ターンのドロー +2（重複なし）。実行を終了する。コスト: 1",
   overClock: "自分 HP -2 してエネルギー +<span class=\"upgraded-value\">2</span>。コスト: 0",
   incrementalAttack: "敵にコンボ数 × 2 ダメージ。コスト: <span class=\"upgraded-value\">1</span>",
   patch: "自分 HP +<span class=\"upgraded-value\">4</span> 回復。使い捨て。コスト: 0",
