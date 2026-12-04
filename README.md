@@ -24,6 +24,13 @@ JavaScript を書いて敵と戦う、デッキ構築ローグライク。
 
 ---
 
+## 仕様書と不具合管理
+
+- [仕様書](docs/README.md): 戦闘、カード、敵、マップ、保存データなど
+- [Issues](https://github.com/chhhhhiikun/runtime-rogue/issues): 不具合と改善要望
+
+---
+
 ## 起動方法
 
 ### exe版（Windows）
