@@ -117,7 +117,7 @@ export const UNLOCKABLE_ITEMS: Array<{ label: string; insert: string; detail: st
   { label: "damageDealtThisTurn", insert: "damageDealtThisTurn()", detail: "() → number", doc: "このターン敵に与えた合計ダメージ", key: "damageDealtThisTurn", byteCost: 2000 },
   { label: "comboIncrement",      insert: "comboIncrement()",      detail: "() → number", doc: "コンボが1回の使用で増加する量（0なら増加停止中）", key: "comboIncrement", byteCost: 4000 },
   { label: "turn",                insert: "turn()",                detail: "() → number", doc: "現在のターン数", key: "turn", byteCost: 1000 },
-  { label: "endTurn",     insert: "endTurn()",     detail: "() → void",         doc: "ターンを終了する", key: "endTurn", byteCost: 4000 },
+  // endTurn は「常にアンロック済み」の設計（購入不要）。手詰まり防止のため一覧にも出さない
   { label: "enemyIntent", insert: "enemyIntent()", detail: "() → {kind,value}", doc: "敵の次の行動", key: "enemyIntent", byteCost: 8000 },
   { label: "isUsable",    insert: "isUsable(\"${1:attack}\")", detail: "(fn: string) → boolean", doc: "そのカードが今のターン使用可能かどうか（Unique使用済み等はfalse）", key: "isUsable", byteCost: 4000 },
   { label: "myDeck",     insert: "myDeck()",     detail: "() → CardId[]", doc: "デッキ全カードの配列", key: "myDeck", byteCost: 4000 },

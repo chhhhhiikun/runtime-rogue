@@ -149,6 +149,12 @@ let panSX = 0, panSY = 0, panCX = 0, panCY = 0;
 
 canvasRoot.addEventListener("mousedown", (e) => {
   if ((e.target as HTMLElement).closest(".widget")) return;
+  // ブラウザ標準の文字選択を止める。止めないと、素早く再ドラッグした時にダブルクリック扱いになって
+  // エディタの行番号などが選択され、以降のドラッグがパンにならなくなる
+  e.preventDefault();
+  window.getSelection()?.removeAllRanges();
+  // preventDefaultするとフォーカスが移らないため、背景クリックでエディタから外れる挙動は自前で保つ
+  (document.activeElement as HTMLElement | null)?.blur();
   panning = true;
   panSX = e.clientX; panSY = e.clientY;
   panCX = cvX; panCY = cvY;
@@ -1208,7 +1214,7 @@ function computeUnlocksFromPurchases(): UnlockFunctions {
   const unlocks: UnlockFunctions = {
     enemyHp: false, myHp: false, myBlock: false, enemyBlock: false,
     damageDealtThisTurn: false, comboIncrement: false, turn: false,
-    endTurn: false, enemyIntent: false, isUsable: false,
+    endTurn: true, enemyIntent: false, isUsable: false, // endTurn は購入不要・常にアンロック済み
     myDeck: false, myHand: false, myDrawPile: false, myDiscard: false, myDeployed: false,
     cardCost: false,
   };

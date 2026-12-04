@@ -1173,8 +1173,9 @@ function run(req: RunRequest): RunResult {
   if (req.unlocks.myDeployed)                     readApi["myDeployed"] = () => toFnNames([...deployedCardIds]);
 
   // endTurn(): intentPattern が渡されている場合は敵ターン処理をワーカー内で完結させ、
-  // なければ従来の EndTurnSignal を投げる。いずれもreq.unlocks.endTurnで実際にゲートする。
-  if (req.unlocks.endTurn && intentPattern.length > 0) {
+  // なければ従来の EndTurnSignal を投げる。「常にアンロック済み」の設計のため、
+  // 他のreadApiと違いreq.unlocks.endTurnではゲートしない（手詰まり防止）
+  if (intentPattern.length > 0) {
     readApi["endTurn"] = (): void => {
       // 敵が既に死んでいれば即勝利
       if (state.enemy.hp <= 0) throw new CombatEndSignal("victory");
@@ -1400,7 +1401,7 @@ function run(req: RunRequest): RunResult {
       if (state.enemy.hp <= 0) throw new CombatEndSignal("victory");
       if (state.player.hp <= 0) throw new CombatEndSignal("defeat");
     };
-  } else if (req.unlocks.endTurn) {
+  } else {
     // intentPattern 未設定時は従来通り EndTurnSignal
     readApi["endTurn"] = () => { throw new EndTurnSignal(); };
   }
