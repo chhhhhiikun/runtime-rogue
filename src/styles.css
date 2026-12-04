@@ -1524,3 +1524,7 @@ body {
   border-color: var(--muted);
 }
 #home-btn:hover { color: var(--text); border-color: var(--text); }
+
+/* 戦闘DEVパネル */
+#dev-battle-panel .unlock-panel-body { overflow-y: auto; padding: 0 16px 12px; }
+.dev-hand-list { display: flex; flex-wrap: wrap; gap: 6px; }

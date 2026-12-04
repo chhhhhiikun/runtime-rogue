@@ -1238,7 +1238,8 @@ function run(req: RunRequest): RunResult {
       // 実際に与えられるダメージ（ブロック軽減後）を先に計算し、ログに反映する
       let actualDmg = currentIntent.value;
       let blockedAmount = 0;
-      if (currentIntent.kind === "attack") {
+      if (state.devInvincible) actualDmg = 0;
+      if (currentIntent.kind === "attack" && !state.devInvincible) {
         if (!currentIntent.ignoresBlock && state.player.block > 0) {
           blockedAmount = Math.min(state.player.block, actualDmg);
           actualDmg -= blockedAmount;

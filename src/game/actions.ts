@@ -109,7 +109,7 @@ export function applyAction(
     s.enemy.vulnerable = 0;
     if (a.intent.kind === "block") {
       s.enemy.block += a.intent.value;
-    } else {
+    } else if (!s.devInvincible) {
       let dmg = a.intent.value;
       if (!a.intent.ignoresBlock && s.player.block > 0) {
         const absorbed = Math.min(s.player.block, dmg);
@@ -150,6 +150,7 @@ export function applyAction(
 
   // gimmickDamage はコストを消費しない、敵ギミックによるプレイヤーへの直接ダメージ
   if (a.kind === "gimmickDamage") {
+    if (s.devInvincible) return `[DEV] 無敵: ${a.label}を無効化`;
     let dmg = a.amount;
     if (s.player.block > 0) {
       const absorbed = Math.min(s.player.block, dmg);

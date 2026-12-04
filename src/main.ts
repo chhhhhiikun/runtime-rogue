@@ -1516,6 +1516,7 @@ let deck: Deck;
 let busy            = false;
 let over            = false;
 let startingBattle  = false; // startBattle()の多重起動防止（ボタン連打・二重クリック対策）
+let devInvincible = false; // DEVパネルの無敵トグル（開発ビルドでのみ切り替えられる）
 let currentIntentIndex = 0; // intentPattern 内の現在位置
 
 const INITIAL_CODE = `// 手札の関数を使って敵を倒そう！
@@ -2173,6 +2174,9 @@ function setTutorialUIVisible(visible: boolean): void {
   const unlockBtn = document.getElementById("unlock-panel-btn");
   if (unlockBtn) unlockBtn.style.display = visible ? "" : "none";
   if (!visible) document.getElementById("unlock-panel")?.classList.add("hidden");
+  const devBattleBtn = document.getElementById("dev-battle-btn");
+  if (devBattleBtn) devBattleBtn.style.display = visible ? "" : "none";
+  if (!visible) document.getElementById("dev-battle-panel")?.classList.add("hidden");
   const refBtn = document.getElementById("ref-btn");
   if (refBtn) refBtn.style.display = visible ? "" : "none";
   const addMainBtn = document.getElementById("add-main-btn");
@@ -2508,6 +2512,7 @@ async function startBattleInner(): Promise<void> {
     lastGambleCardId: null,
     lastGambleAmount: 0,
     upgradedCardIds: [...runUpgradedCardIds],
+    devInvincible,
     extraDrawPerTurn: bonusExtraDraw,
     baseComboIncrement: 1 + bonusComboIncrement,
   };
@@ -3517,6 +3522,192 @@ if (import.meta.env.DEV) {
   });
   document.getElementById("unlock-panel-close")!.addEventListener("click", () => {
     panel.classList.add("hidden");
+  });
+
+  // ── 戦闘DEVパネル（カードの追加・削除、敵を倒す、無敵） ──────────
+  const devBattleBtn = document.createElement("button");
+  devBattleBtn.id = "dev-battle-btn";
+  devBattleBtn.textContent = "🛠 戦闘DEV";
+  devBattleBtn.style.cssText = "color:#ffd24a;border-color:#ffd24a;";
+  hudEl.insertBefore(devBattleBtn, unlockBtn.nextSibling);
+
+  const devBattle = document.createElement("div");
+  devBattle.id = "dev-battle-panel";
+  devBattle.className = "unlock-panel hidden";
+  devBattle.innerHTML = `
+    <div class="unlock-panel-header">
+      <span>🛠 戦闘DEV <span class="dev-badge">DEV</span></span>
+      <button class="pile-popup-close" id="dev-battle-close">✕</button>
+    </div>
+    <div class="unlock-panel-body">
+      <div class="unlock-section-label">戦闘</div>
+      <div class="dev-menu-row">
+        <button class="widget-btn danger" id="dev-kill-btn">💀 敵を倒す</button>
+        <button class="widget-btn" id="dev-invincible-btn"></button>
+      </div>
+      <div class="unlock-section-label">好きな敵と戦う（今の戦闘をやり直す）</div>
+      <div class="dev-menu-row">
+        <select class="dev-menu-input" id="dev-enemy-select"></select>
+        <button class="widget-btn primary" id="dev-fight-btn">⚔ 戦う</button>
+      </div>
+      <div class="unlock-section-label">プラグインを入手</div>
+      <div class="dev-menu-row">
+        <select class="dev-menu-input" id="dev-plugin-select"></select>
+        <button class="widget-btn primary" id="dev-plugin-btn">🔌 入手</button>
+      </div>
+      <div class="unlock-section-label">カード</div>
+      <div class="dev-menu-row">
+        <select class="dev-menu-input" id="dev-card-select"></select>
+      </div>
+      <div class="dev-menu-row">
+        <button class="widget-btn primary" id="dev-add-hand-btn">手札に追加</button>
+        <button class="widget-btn" id="dev-add-deck-btn">デッキに追加</button>
+      </div>
+      <div class="dev-menu-row">
+        <button class="widget-btn" id="dev-refactor-btn">🔧 リファクタリング</button>
+        <button class="widget-btn" id="dev-unrefactor-btn">↩ 解除</button>
+      </div>
+      <div class="unlock-section-label">手札（押すと削除。デッキからも取り除く）</div>
+      <div class="dev-hand-list" id="dev-hand-list"></div>
+    </div>
+  `;
+  document.body.appendChild(devBattle);
+
+  const cardSelect    = devBattle.querySelector<HTMLSelectElement>("#dev-card-select")!;
+  const handList      = devBattle.querySelector<HTMLDivElement>("#dev-hand-list")!;
+  const invincibleBtn = devBattle.querySelector<HTMLButtonElement>("#dev-invincible-btn")!;
+  const enemySelect   = devBattle.querySelector<HTMLSelectElement>("#dev-enemy-select")!;
+  const pluginSelect  = devBattle.querySelector<HTMLSelectElement>("#dev-plugin-select")!;
+  // 実行中や勝敗確定後に状態を書き換えると、ワーカーの結果で上書きされるため操作を受け付けない
+  const canEditBattle = (): boolean => !!state && !!deck && !busy && !over;
+  const rerenderBattle = (): void => {
+    render(state, deck, getDisabledCards());
+    syncHandList();
+  };
+  const syncHandList = (): void => {
+    handList.innerHTML = "";
+    for (const id of deck?.hand ?? []) {
+      const btn = document.createElement("button");
+      btn.className = "widget-btn";
+      btn.textContent = `✕ ${CARDS[id]?.signature ?? id}${runUpgradedCardIds.includes(id) ? " 🔧" : ""}`;
+      btn.addEventListener("click", () => {
+        if (!canEditBattle()) return;
+        const idx = deck.hand.indexOf(id);
+        if (idx === -1) return syncHandList();
+        // デッキに含まれるカードならデッキからも削除する。
+        // 「手札に追加」で一時的に増やした分は、デッキの枚数を超えているので手札から消すだけにする
+        const inBattle = [...deck.hand, ...deck.drawPile, ...deck.discardPile, ...deck.disposedCards, ...deck.deployedCards]
+          .filter(c => c === id).length;
+        const deckIdx = deckCards.indexOf(id);
+        deck.hand.splice(idx, 1);
+        if (!tutorialMode && deckIdx !== -1 && inBattle <= deckCards.filter(c => c === id).length) {
+          deckCards.splice(deckIdx, 1);
+          setDeckCount(deckCards.length);
+        }
+        appendLog(`🛠 [DEV] 手札から ${CARDS[id]?.signature ?? id} を削除`, "sys");
+        rerenderBattle();
+      });
+      handList.appendChild(btn);
+    }
+  };
+  const syncDevBattle = (): void => {
+    // 現在のキャラ（チュートリアルはそのステップ）で呼び出せるカードだけを選べるようにする
+    const selected = cardSelect.value;
+    cardSelect.innerHTML = [...new Set(getRunCharacterCards())]
+      .map(id => `<option value="${id}">${CARDS[id].signature}（${CARDS[id].rarity}）${runUpgradedCardIds.includes(id) ? " 🔧" : ""}</option>`)
+      .join("");
+    if ([...cardSelect.options].some(o => o.value === selected)) cardSelect.value = selected;
+    // 敵とプラグインの選択肢。チュートリアル中は使わない
+    const enemy = enemySelect.value || String(currentStageIndex);
+    enemySelect.innerHTML = tutorialMode ? "" : activeStages
+      .map((st, i) => `<option value="${i}">${i + 1}. ${st.name}（HP ${st.hp}）</option>`)
+      .join("");
+    enemySelect.value = enemy;
+    pluginSelect.innerHTML = tutorialMode ? "" : PLUGINS
+      .filter(p => !runActivePluginIds.includes(p.id))
+      .map(p => `<option value="${p.id}">${p.name}: ${p.description}</option>`)
+      .join("");
+    invincibleBtn.textContent = devInvincible ? "🛡 無敵: ON" : "🛡 無敵: OFF";
+    syncHandList();
+  };
+
+  devBattleBtn.addEventListener("click", () => {
+    if (devBattle.classList.contains("hidden")) syncDevBattle();
+    devBattle.classList.toggle("hidden");
+  });
+  // RUNやターン終了で手札が変わった後も、パネルに触れた時点で最新にする
+  devBattle.addEventListener("mouseenter", () => {
+    if (!devBattle.contains(document.activeElement) || !(document.activeElement instanceof HTMLSelectElement)) syncDevBattle();
+  });
+  devBattle.querySelector("#dev-fight-btn")!.addEventListener("click", () => {
+    if (!canEditBattle() || tutorialMode || startingBattle || !enemySelect.value) return;
+    currentStageIndex = Number(enemySelect.value);
+    devBattle.classList.add("hidden");
+    startBattle();
+  });
+  devBattle.querySelector("#dev-plugin-btn")!.addEventListener("click", () => {
+    const plugin = getPlugin(pluginSelect.value);
+    if (!canEditBattle() || tutorialMode || !plugin) return;
+    grantPlugin(plugin.id);
+    // 最大HPはこの戦闘にもすぐ反映する。ほかの効果は次の戦闘の開始時から
+    if (plugin.effect.kind === "maxHp") {
+      state.player.maxHp += plugin.effect.amount;
+      state.player.hp    += plugin.effect.amount;
+    }
+    appendLog(`🛠 [DEV] プラグイン「${plugin.name}」を入手`, "sys");
+    rerenderBattle();
+    syncDevBattle();
+  });
+  const setRefactored = (on: boolean): void => {
+    const id = cardSelect.value as CardId;
+    if (!canEditBattle() || tutorialMode || !id) return;
+    const label = CARDS[id].signature;
+    if (on && !isRefactorEligible(id)) {
+      appendLog(`🛠 [DEV] ${label} はリファクタリングの対象外です`, "sys");
+      return;
+    }
+    const idx = runUpgradedCardIds.indexOf(id);
+    if (on === (idx !== -1)) return;
+    if (on) runUpgradedCardIds.push(id);
+    else runUpgradedCardIds.splice(idx, 1);
+    state.upgradedCardIds = [...runUpgradedCardIds];
+    appendLog(`🛠 [DEV] ${label} を${on ? "リファクタリング" : "元に戻した"}`, "sys");
+    rerenderBattle();
+    syncDevBattle();
+  };
+  devBattle.querySelector("#dev-refactor-btn")!.addEventListener("click", () => setRefactored(true));
+  devBattle.querySelector("#dev-unrefactor-btn")!.addEventListener("click", () => setRefactored(false));
+  devBattle.querySelector("#dev-battle-close")!.addEventListener("click", () => devBattle.classList.add("hidden"));
+  devBattle.querySelector("#dev-kill-btn")!.addEventListener("click", () => {
+    if (!canEditBattle()) return;
+    state.enemy.block = 0;
+    state.enemy.hp = 0;
+    appendLog("🛠 [DEV] 敵を倒した", "dmg");
+    render(state, deck, getDisabledCards());
+    devBattle.classList.add("hidden");
+    finish(true);
+  });
+  invincibleBtn.addEventListener("click", () => {
+    if (busy) return;
+    devInvincible = !devInvincible;
+    if (state) state.devInvincible = devInvincible;
+    syncDevBattle();
+  });
+  devBattle.querySelector("#dev-add-hand-btn")!.addEventListener("click", () => {
+    if (!canEditBattle() || !cardSelect.value) return;
+    const id = cardSelect.value as CardId;
+    deck.hand.push(id);
+    appendLog(`🛠 [DEV] 手札に ${CARDS[id].signature} を追加`, "sys");
+    rerenderBattle();
+  });
+  devBattle.querySelector("#dev-add-deck-btn")!.addEventListener("click", () => {
+    if (!canEditBattle() || !cardSelect.value || tutorialMode) return;
+    const id = cardSelect.value as CardId;
+    deckCards.push(id);
+    deck.discardPile.push(id); // 現在の戦闘でも、山札の補充時に引けるようにする
+    setDeckCount(deckCards.length);
+    appendLog(`🛠 [DEV] デッキに ${CARDS[id].signature} を追加`, "sys");
+    rerenderBattle();
   });
 
   // ── DEVメニュー（メインメニュー右上） ────────────────────────────

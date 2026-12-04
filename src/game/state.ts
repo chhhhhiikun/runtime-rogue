@@ -66,6 +66,7 @@ export interface CombatState {
   upgradedCardIds: string[];
   // プラグイン（ラン単位で持続。main.ts側で戦闘開始時に反映する）
   extraDrawPerTurn: number;   // 自動プリロード: 毎ターンの追加ドロー枚数
+  devInvincible?: boolean;    // 開発用: trueの間、敵の攻撃とギミックのダメージを受けない（DEVパネル専用）
   baseComboIncrement: number; // 高速コンパイラ: コンボ増加量のベース値（デフォルト1、ターン境界のリセット先）
 }
 
