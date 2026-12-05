@@ -2454,6 +2454,15 @@ function rollRngSeed(): number {
   return Math.floor(Math.random() * 233280);
 }
 
+// 戦闘画面右上の表示。通常のランはマップ上の階層、チュートリアルはステップ番号を出す
+// （currentStageIndexは敵の通し番号なので、通常のランの進行度には使えない）
+function stageProgressLabel(isBoss: boolean): string {
+  if (tutorialMode) return `STAGE ${currentStageIndex + 1} / ${totalStages()}`;
+  if (isBoss) return "BOSS";
+  const node = findNode(runMap!, runCurrentNodeId!)!;
+  return `FLOOR ${node.floor + 1} / ${runMap!.floors.length}`;
+}
+
 async function startBattleInner(): Promise<void> {
   const id = ++battleId;
   const stage = activeStages[currentStageIndex];
@@ -2533,7 +2542,7 @@ async function startBattleInner(): Promise<void> {
   updateDaemonDisplay();
 
   setEnemyName(stage.isBoss ? `👑 ${stage.name}` : stage.name);
-  setStageLabel(currentStageIndex, totalStages(), !!stage.isBoss);
+  setStageLabel(stageProgressLabel(!!stage.isBoss));
   setDeckCount(deckCards.length);
   setGimmick(stage.gimmick);
   clearLog();

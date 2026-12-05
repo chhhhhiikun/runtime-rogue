@@ -233,11 +233,9 @@ export function setEnemyName(name: string): void {
   if (el) el.textContent = name;
 }
 
-export function setStageLabel(stageIndex: number, total: number, isBoss: boolean): void {
+export function setStageLabel(label: string): void {
   const el = $$("stage-label");
-  if (el) el.textContent = isBoss
-    ? `BOSS  ${stageIndex + 1} / ${total}`
-    : `STAGE ${stageIndex + 1} / ${total}`;
+  if (el) el.textContent = label;
 }
 
 export function setDeckCount(n: number): void {
