@@ -1031,8 +1031,9 @@ function snapshotEditors(): EditorSaveEntry[] {
     code: getCode(e.editor),
     x: parseFloat(e.widget.style.left) || 0,
     y: parseFloat(e.widget.style.top)  || 0,
-    w: e.widget.offsetWidth || 460,
-    h: e.widget.offsetHeight || 300,
+    // 非表示中（キャラクター選択画面など）はoffsetが0になるため、指定済みの大きさを使う
+    w: e.widget.offsetWidth || parseFloat(e.widget.style.width) || 460,
+    h: e.widget.offsetHeight || parseFloat(e.widget.style.height) || 300,
   }));
 }
 
@@ -1271,6 +1272,7 @@ function applyPreset(preset: EditorPreset): void {
     addEditor(s.title, s.code, s.x, s.y, s.kind, s.h, s.w);
   }
   setCode(daemonEditor, preset.daemonCode);
+  saveEditorState(); // 保存しないと、再読み込みで適用前の内容に戻る
 }
 
 // 適用専用の組み込みプリセット：何も書かれていないまっさらな状態を呼び出す
@@ -1278,6 +1280,7 @@ function applyBlankPreset(): void {
   clearAllEditors();
   addEditor("editor #1", "", 690, 20, "main");
   setCode(daemonEditor, "");
+  saveEditorState();
 }
 
 function deletePreset(name: string): void {
