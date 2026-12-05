@@ -1781,6 +1781,7 @@ function run(req: RunRequest): RunResult {
     if (e instanceof OutOfEnergy) {
       return {
         actions, finalState: state, info: e.message, consoleLogs,
+        finalIntentIndex: intentIdx,
         finalHand: runtimeHand,
         finalDrawPile: runtimeDrawPile,
         finalDiscardPile: runtimeDiscardPile,
@@ -1792,6 +1793,7 @@ function run(req: RunRequest): RunResult {
     if (e instanceof EndTurnSignal) {
       return {
         actions, finalState: state, consoleLogs, endTurnCalled: true,
+        finalIntentIndex: intentIdx,
         finalHand: runtimeHand,
         finalDrawPile: runtimeDrawPile,
         finalDiscardPile: runtimeDiscardPile,
@@ -1803,6 +1805,7 @@ function run(req: RunRequest): RunResult {
     if (e instanceof CyclerSignal) {
       return {
         actions, finalState: state, consoleLogs, cyclerCalled: e.n,
+        finalIntentIndex: intentIdx,
         finalHand: runtimeHand,
         finalDrawPile: runtimeDrawPile,
         finalDiscardPile: runtimeDiscardPile,
@@ -1814,6 +1817,7 @@ function run(req: RunRequest): RunResult {
     if (e instanceof ForceQuitSignal) {
       return {
         actions, finalState: state, consoleLogs,
+        finalIntentIndex: intentIdx,
         finalHand: runtimeHand,
         finalDrawPile: runtimeDrawPile,
         finalDiscardPile: runtimeDiscardPile,
@@ -1840,6 +1844,7 @@ function run(req: RunRequest): RunResult {
       finalState: state,
       error: e instanceof Error ? `${e.name}: ${e.message}` : String(e),
       consoleLogs,
+      finalIntentIndex: intentIdx, // 途中で止まっても、実行済みのendTurn()分は行動を進める
       finalHand: runtimeHand,
       finalDrawPile: runtimeDrawPile,
       finalDiscardPile: runtimeDiscardPile,
