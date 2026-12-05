@@ -1361,6 +1361,7 @@ function addEditor(
 
   const entry: EditorEntry = { editor, widget, titleEl, runBtn, autoBtn, autorun: false, delBtn, errorEl, wrap, kind, resyncLayout };
   entries.push(entry);
+  applyAutoLock(); // AUTO中に追加されたエディタも操作できないようにする
 
   if (runBtn) runBtn.addEventListener("click", () => onRun(entry));
   if (autoBtn) autoBtn.addEventListener("click", () => toggleAutorun(entry));
@@ -1380,6 +1381,9 @@ function removeEditor(entry: EditorEntry): void {
   entries.splice(idx, 1);
   if (lastFocused === entry.editor)
     lastFocused = entries[Math.min(idx, entries.length - 1)].editor;
+  // AUTO中のエディタを削除した場合はAUTOも止め、他のボタンの無効化を解除する
+  entry.autorun = false;
+  applyAutoLock();
 }
 
 function getDisabledCards(): Set<CardId> | undefined {
@@ -1421,6 +1425,29 @@ function restoreButtons(): void {
   (document.getElementById("add-lib-btn")  as HTMLButtonElement).disabled = false;
   const runRemEl = document.getElementById("run-remaining");
   if (runRemEl) runRemEl.textContent = "";
+  applyAutoLock();
+}
+
+// AUTO中は手動の操作（ターン終了・RUN・他のエディタのAUTO）を受け付けない。
+// 自動実行の合間に別の処理が始まると、次の自動実行が捨てられてAUTOが点灯したまま止まるため
+function applyAutoLock(): void {
+  const autoEntry = entries.find(e => e.autorun);
+  const reason = autoEntry ? "AUTOを停止すると操作できます" : "";
+  const manualButtons = [
+    document.getElementById("end-turn-btn") as HTMLButtonElement,
+    ...entries.flatMap(e => e.runBtn ? [e.runBtn] : []),
+  ];
+  for (const btn of manualButtons) {
+    btn.title = reason;
+    if (autoEntry) btn.disabled = true;
+    else if (!busy && !over) btn.disabled = false;
+  }
+  for (const e of entries) {
+    if (!e.autoBtn) continue;
+    const blocked = !!autoEntry && e !== autoEntry;
+    e.autoBtn.disabled = blocked;
+    e.autoBtn.title = blocked ? reason : "endTurn() 到達時に自動でこのエディタを再実行し続けます";
+  }
 }
 
 // ── アンロック状態 ──────────────────────────────────────────────────
@@ -2617,6 +2644,7 @@ function updateAutoBtn(entry: EditorEntry): void {
   if (!entry.autoBtn) return;
   entry.autoBtn.classList.toggle("active", entry.autorun);
   entry.autoBtn.textContent = entry.autorun ? "⏸ AUTO" : "⟳ AUTO";
+  applyAutoLock();
 }
 
 function toggleAutorun(entry: EditorEntry): void {
