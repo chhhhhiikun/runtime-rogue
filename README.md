@@ -20,14 +20,33 @@ JavaScript を書いて敵と戦う、デッキ構築ローグライク。
 | UIデザイン・アイコン | 刷新予定（現在は仮） |
 | SE・BGM | 未実装 |
 
-不具合を見つけた場合は、Issues で「バージョン・版（exe / zip）・再現手順・期待する動作・実際の動作」をお知らせください。
+不具合を見つけた場合は、Issues で「バージョン・版（ブラウザ / exe / zip）・再現手順・期待する動作・実際の動作」をお知らせください。
 
 ---
 
-## 仕様書と不具合管理
+## 品質管理の取り組み
 
-- [仕様書](docs/README.md): 戦闘、カード、敵、マップ、保存データなど
-- [Issues](https://github.com/chhhhhiikun/runtime-rogue/issues): 不具合と改善要望
+現在の動作を仕様書にまとめ、不具合を起票してから修正・確認する流れで開発しています。
+
+```
+仕様書の作成 → 再現確認 → 起票 → 修正（dev） → 修正内容をコメント → 対処確認 → クローズ → リリース
+```
+
+| 担当 | 作業 |
+|---|---|
+| 開発者本人 | 不具合の起票、仕様と対応方針の判断、対処確認、クローズ、リリース |
+| AI（Claude Code） | コードの調査、仕様書の作成、修正の実装、修正内容と影響範囲の記録 |
+
+- [仕様書](docs/README.md): 項目ごとにIDを付け、チケットから参照しています
+- [Issues](https://github.com/chhhhhiikun/runtime-rogue/issues?q=is%3Aissue): 手順、期待する結果、実際の結果、再現率、環境を記録しています
+
+### 記録の例
+
+| Issue | 内容 |
+|---|---|
+| [#6](https://github.com/chhhhhiikun/runtime-rogue/issues/6) | 起票した「期待する結果」を採用せず、理由を残して別の方針で修正 |
+| [#7](https://github.com/chhhhhiikun/runtime-rogue/issues/7) | 対処確認で不具合を差し戻し。再現できなかった調査の経緯も記録 |
+| [#9](https://github.com/chhhhhiikun/runtime-rogue/issues/9) | リリース直前に見つけた、exe版だけで起きる不具合を取り込んで修正 |
 
 ---
 
