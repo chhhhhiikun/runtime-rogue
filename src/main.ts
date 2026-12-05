@@ -10,7 +10,7 @@ import { TUTORIAL_STEPS, TUTORIAL_COMPLETE_OVERLAY, TUTORIAL_COMPLETE_LOG } from
 import { LESSONS, type LessonDef } from "./game/lessons";
 import { Deck } from "./game/deck";
 import { applyAction } from "./game/actions";
-import { runUserCode, type UnlockFunctions, type DeckSnapshot } from "./sandbox/runCode";
+import { runUserCode, cancelUserCode, type UnlockFunctions, type DeckSnapshot } from "./sandbox/runCode";
 import type { RunResult } from "./sandbox/worker";
 import { PLUGINS, getPlugin, type PluginEffect } from "./game/plugins";
 import { EVENTS, getEvent, rollOutcome, type EventOutcomeEffect } from "./game/events";
@@ -1517,6 +1517,9 @@ let busy            = false;
 let over            = false;
 let startingBattle  = false; // startBattle()の多重起動防止（ボタン連打・二重クリック対策）
 let devInvincible = false; // DEVパネルの無敵トグル（開発ビルドでのみ切り替えられる）
+// 戦闘の通し番号。戦闘を始める・中断するたびに増やす。
+// awaitの後で番号が変わっていたら、その処理は終わった戦闘のものなので何もしない
+let battleId = 0;
 let currentIntentIndex = 0; // intentPattern 内の現在位置
 
 const INITIAL_CODE = `// 手札の関数を使って敵を倒そう！
@@ -2312,7 +2315,9 @@ async function showTutorialTipModal(): Promise<void> {
 // 元のtipを表示する📘 TUTORIALウィジェットはそのまま残り、両方を見比べられる。
 // バトルは中断しない（プレイヤーはそのままコードを直して再RUNできる）。
 async function showTutorialFollowUp(tip: string): Promise<void> {
+  const id = battleId;
   await sleep(1200);
+  if (id !== battleId) return;
   document.getElementById("tutorial-modal-title")!.textContent = "📘 ヒント";
   document.getElementById("tutorial-modal-body")!.innerHTML = await renderMarkdown(tip);
   document.getElementById("tutorial-modal")!.classList.remove("hidden");
@@ -2447,6 +2452,7 @@ function rollRngSeed(): number {
 }
 
 async function startBattleInner(): Promise<void> {
+  const id = ++battleId;
   const stage = activeStages[currentStageIndex];
   currentIntentIndex = 0;
   let firstIntent = stage.intentPattern[0] ?? { kind: "attack", value: 6 };
@@ -2552,6 +2558,7 @@ async function startBattleInner(): Promise<void> {
   appendLog(`─── ターン 1 ───`, "sys");
   render(state, deck);
   await showTurnBanner(1);
+  if (id !== battleId) return;
 
   // 戦闘開始時にもDaemonを1回実行する（デプロイ済みが0枚なら実質何もしない）
   const characterCards = getRunCharacterCards();
@@ -2571,7 +2578,24 @@ async function startBattleInner(): Promise<void> {
     undefined, !tutorialDaemonLocked(), stage.gimmick, stage.storedValueGimmick, stage.weaknessGimmick, stage.rngGimmick,
     tutorialMode ? deckCards.length : undefined,
   );
+  if (id !== battleId) return;
   await processRunResult(result);
+}
+
+// 戦闘の途中でメニューに戻るときに呼ぶ。実行、再生、AUTOをすべて止める
+function abortBattle(): void {
+  battleId++;
+  cancelUserCode();
+  over = true;
+  busy = false;
+  startingBattle = false;
+  entries.forEach(e => {
+    e.autorun = false;
+    updateAutoBtn(e);
+    e.errorEl.textContent = "";
+  });
+  setAllRunButtons(false);
+  document.getElementById("turn-banner")?.classList.add("hidden");
 }
 
 
@@ -2595,13 +2619,18 @@ function toggleAutorun(entry: EditorEntry): void {
 // AUTO が有効な限り同じエディタを自動で再実行し続ける。
 function maybeContinueAutorun(entry: EditorEntry): void {
   if (entry.autorun && !over) {
-    scaledSleep(250).then(() => onRun(entry));
+    const id = battleId;
+    scaledSleep(250).then(() => {
+      // 待っている間にAUTOを止めた、または戦闘が変わった場合は実行しない
+      if (id === battleId && entry.autorun) onRun(entry);
+    });
   }
 }
 
 // ── RUN 結果の共通処理（RUNボタン・手動ターン終了ボタン共通） ─────────
 
 async function processRunResult(result: RunResult, entry?: EditorEntry): Promise<void> {
+  const id = battleId;
   appendConsoleLog(result.consoleLogs);
 
   // インテント位置を同期
@@ -2637,6 +2666,7 @@ async function processRunResult(result: RunResult, entry?: EditorEntry): Promise
       updateDaemonDisplay();
       if (state.player.hp > 0 && state.enemy.hp > 0) await showTurnBanner(state.turn);
       await scaledSleep(300);
+      if (id !== battleId) return;
       if (state.player.hp <= 0) break;
       continue;
     }
@@ -2663,12 +2693,14 @@ async function processRunResult(result: RunResult, entry?: EditorEntry): Promise
     render(state, deck, getDisabledCards(), highlightEnabled ? action.cardId : undefined);
     if (action.viaDaemon) updateDaemonDisplay();
     await scaledSleep(action.viaDaemon ? 60 : 180);
+    if (id !== battleId) break; // 中断された場合も、下のハイライト解除は行う
     if (state.enemy.hp <= 0) break;
   }
 
   // ループ終了後、ハイライトを解除する（次の実行や別カードに引き継がない）
   if (entry?.editor) mainLineDecorations = clearEditorHighlight(entry.editor, mainLineDecorations);
   if (daemonEditor)  daemonLineDecorations = clearEditorHighlight(daemonEditor, daemonLineDecorations);
+  if (id !== battleId) return;
   render(state, deck, getDisabledCards());
 
   // deploy() 等、actions配列を経由しないMain Clock変動を最終的に同期する
@@ -2770,6 +2802,7 @@ async function processRunResult(result: RunResult, entry?: EditorEntry): Promise
 async function onRun(entry: EditorEntry): Promise<void> {
   if (busy || over) return;
   busy = true;
+  const id = battleId;
   setAllRunButtons(false);
   entry.errorEl.textContent = "";
 
@@ -2795,6 +2828,7 @@ async function onRun(entry: EditorEntry): Promise<void> {
     allowedFns, false, stage.gimmick, stage.storedValueGimmick, stage.weaknessGimmick, stage.rngGimmick,
     tutorialMode ? deckCards.length : undefined,
   );
+  if (id !== battleId) return;
   await processRunResult(result, entry);
 }
 
@@ -2803,6 +2837,7 @@ async function onRun(entry: EditorEntry): Promise<void> {
 async function onEndTurn(): Promise<void> {
   if (busy || over) return;
   busy = true;
+  const id = battleId;
   setAllRunButtons(false);
 
   const characterCards = getRunCharacterCards();
@@ -2824,6 +2859,7 @@ async function onEndTurn(): Promise<void> {
     undefined, false, stage.gimmick, stage.storedValueGimmick, stage.weaknessGimmick, stage.rngGimmick,
     tutorialMode ? deckCards.length : undefined,
   );
+  if (id !== battleId) return;
   await processRunResult(result);
 }
 
@@ -2841,8 +2877,10 @@ async function finish(win: boolean): Promise<void> {
       appendLog("💀 やられてしまった…もう一度挑戦しよう", "sys");
       showOverlay("💀 もう一度！");
       removeTutorialHintWidget(); // 前回の挑戦で出たヒントは、リトライ時にはリセットする
+      const id = battleId;
       await sleep(1200);
       hideOverlay();
+      if (id !== battleId) return;
       startBattle();
       return;
     }
@@ -2887,8 +2925,10 @@ async function finish(win: boolean): Promise<void> {
     if (tutorialMode) {
       appendLog(TUTORIAL_COMPLETE_LOG, "sys");
       showOverlay(TUTORIAL_COMPLETE_OVERLAY);
+      const id = battleId;
       await sleep(1800);
       hideOverlay();
+      if (id !== battleId) return;
       endTutorialAndReturn();
       return;
     }
@@ -3312,6 +3352,7 @@ function buildReferenceModal(): void {
 
 document.getElementById("home-btn")!.addEventListener("click", () => {
   if (confirm("ゲームを終了してメインメニューに戻りますか？")) {
+    abortBattle();
     if (tutorialMode) {
       endTutorialAndReturn();
     } else {

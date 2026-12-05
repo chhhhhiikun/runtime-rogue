@@ -21,6 +21,17 @@ export const DEFAULT_UNLOCKS: UnlockFunctions = {
 // 数百msの起動オーバーヘッドが発生する。使い回せる限り同じインスタンスを再利用する。
 // タイムアウト（無限ループ検知）時のみ実際に terminate() し、次回呼び出し時に新規生成する。
 let sharedWorker: Worker | null = null;
+let pendingTimer: ReturnType<typeof setTimeout> | undefined;
+
+// 戦闘を中断するときに呼ぶ。実行中のWorkerを破棄し、その結果は返さない
+// （破棄しないと、古い実行の結果が次の実行の結果として届いてしまう）
+export function cancelUserCode(): void {
+  if (pendingTimer === undefined) return;
+  clearTimeout(pendingTimer);
+  pendingTimer = undefined;
+  sharedWorker?.terminate();
+  sharedWorker = null;
+}
 function getWorker(): Worker {
   if (!sharedWorker) sharedWorker = new CodeWorker();
   return sharedWorker;
@@ -53,6 +64,7 @@ export function runUserCode(
     const worker = getWorker();
 
     const timer = setTimeout(() => {
+      pendingTimer = undefined;
       worker.terminate();
       sharedWorker = null; // 無限ループを止めるため実際に破棄。次回呼び出し時に新規生成される
       resolve({
@@ -62,14 +74,17 @@ export function runUserCode(
         consoleLogs: [],
       });
     }, timeoutMs);
+    pendingTimer = timer;
 
     worker.onmessage = (e: MessageEvent<RunResult>) => {
       clearTimeout(timer);
+      pendingTimer = undefined;
       resolve(e.data);
     };
 
     worker.onerror = (e: ErrorEvent) => {
       clearTimeout(timer);
+      pendingTimer = undefined;
       worker.terminate();
       sharedWorker = null; // エラー後のworker状態が不定なため破棄し、次回は新規生成する
       resolve({
