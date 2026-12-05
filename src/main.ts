@@ -10,6 +10,7 @@ import { TUTORIAL_STEPS, TUTORIAL_COMPLETE_OVERLAY, TUTORIAL_COMPLETE_LOG } from
 import { LESSONS, type LessonDef } from "./game/lessons";
 import { Deck } from "./game/deck";
 import { applyAction } from "./game/actions";
+import { askConfirm, isConfirmOpen } from "./ui/confirm";
 import { runUserCode, cancelUserCode, type UnlockFunctions, type DeckSnapshot } from "./sandbox/runCode";
 import type { RunResult } from "./sandbox/worker";
 import { PLUGINS, getPlugin, type PluginEffect } from "./game/plugins";
@@ -610,8 +611,8 @@ function renderPresetList(): void {
       <button class="widget-btn primary preset-apply-btn">適用</button>
     </div>
   `;
-  blankRow.querySelector(".preset-apply-btn")!.addEventListener("click", () => {
-    if (!confirm("デフォルト（空の状態）を適用しますか？（保存していないエディタ情報は破棄されます）")) return;
+  blankRow.querySelector(".preset-apply-btn")!.addEventListener("click", async () => {
+    if (!await askConfirm("デフォルト（空の状態）を適用しますか？（保存していないエディタ情報は破棄されます）")) return;
     applyBlankPreset();
     closePresetModal();
   });
@@ -640,18 +641,18 @@ function renderPresetList(): void {
         <button class="widget-btn danger preset-delete-btn">削除</button>
       </div>
     `;
-    row.querySelector(".preset-apply-btn")!.addEventListener("click", () => {
-      if (!confirm(`「${preset.name}」を適用しますか？（保存していないエディタ情報は破棄されます）`)) return;
+    row.querySelector(".preset-apply-btn")!.addEventListener("click", async () => {
+      if (!await askConfirm(`「${preset.name}」を適用しますか？（保存していないエディタ情報は破棄されます）`)) return;
       applyPreset(preset);
       closePresetModal();
     });
-    row.querySelector(".preset-overwrite-btn")!.addEventListener("click", () => {
-      if (!confirm(`「${preset.name}」を現在の内容で上書き保存しますか？`)) return;
+    row.querySelector(".preset-overwrite-btn")!.addEventListener("click", async () => {
+      if (!await askConfirm(`「${preset.name}」を現在の内容で上書き保存しますか？`)) return;
       saveCurrentAsPreset(preset.name);
       renderPresetList();
     });
-    row.querySelector(".preset-delete-btn")!.addEventListener("click", () => {
-      if (confirm(`「${preset.name}」を削除しますか？`)) {
+    row.querySelector(".preset-delete-btn")!.addEventListener("click", async () => {
+      if (await askConfirm(`「${preset.name}」を削除しますか？`)) {
         deletePreset(preset.name);
         renderPresetList();
       }
@@ -1570,8 +1571,10 @@ function loadLogSpeed(): number {
   return LOG_SPEEDS.includes(n as (typeof LOG_SPEEDS)[number]) ? n : 1;
 }
 let logSpeed = loadLogSpeed();
-function scaledSleep(ms: number): Promise<void> {
-  return sleep(ms / logSpeed);
+async function scaledSleep(ms: number): Promise<void> {
+  await sleep(ms / logSpeed);
+  // 確認ウィンドウの表示中は、再生やAUTOを先へ進めない
+  while (isConfirmOpen()) await sleep(100);
 }
 function cycleLogSpeed(): void {
   const idx = LOG_SPEEDS.indexOf(logSpeed as (typeof LOG_SPEEDS)[number]);
@@ -3390,11 +3393,11 @@ function buildReferenceModal(): void {
 
 // ── ホームボタン ────────────────────────────────────────────────────
 
-document.getElementById("home-btn")!.addEventListener("click", () => {
+document.getElementById("home-btn")!.addEventListener("click", async () => {
   const message = tutorialMode
     ? "チュートリアルを終了してキャラクター選択に戻りますか？"
     : "ゲームを終了してメインメニューに戻りますか？";
-  if (confirm(message)) {
+  if (await askConfirm(message)) {
     abortBattle();
     if (tutorialMode) {
       endTutorialAndReturn();
