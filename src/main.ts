@@ -1385,6 +1385,7 @@ function removeEditor(entry: EditorEntry): void {
   // AUTO中のエディタを削除した場合はAUTOも止め、他のボタンの無効化を解除する
   entry.autorun = false;
   applyAutoLock();
+  saveEditorState(); // 保存しないと、再読み込みで削除したエディタが戻る
 }
 
 function getDisabledCards(): Set<CardId> | undefined {
