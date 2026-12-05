@@ -1272,6 +1272,7 @@ function applyPreset(preset: EditorPreset): void {
     addEditor(s.title, s.code, s.x, s.y, s.kind, s.h, s.w);
   }
   setCode(daemonEditor, preset.daemonCode);
+  saveEditorState(); // 保存しないと、再読み込みで適用前の内容に戻る
 }
 
 // 適用専用の組み込みプリセット：何も書かれていないまっさらな状態を呼び出す
@@ -1279,6 +1280,7 @@ function applyBlankPreset(): void {
   clearAllEditors();
   addEditor("editor #1", "", 690, 20, "main");
   setCode(daemonEditor, "");
+  saveEditorState();
 }
 
 function deletePreset(name: string): void {
