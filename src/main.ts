@@ -3351,7 +3351,10 @@ function buildReferenceModal(): void {
 // ── ホームボタン ────────────────────────────────────────────────────
 
 document.getElementById("home-btn")!.addEventListener("click", () => {
-  if (confirm("ゲームを終了してメインメニューに戻りますか？")) {
+  const message = tutorialMode
+    ? "チュートリアルを終了してキャラクター選択に戻りますか？"
+    : "ゲームを終了してメインメニューに戻りますか？";
+  if (confirm(message)) {
     abortBattle();
     if (tutorialMode) {
       endTutorialAndReturn();
