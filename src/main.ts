@@ -1031,8 +1031,9 @@ function snapshotEditors(): EditorSaveEntry[] {
     code: getCode(e.editor),
     x: parseFloat(e.widget.style.left) || 0,
     y: parseFloat(e.widget.style.top)  || 0,
-    w: e.widget.offsetWidth || 460,
-    h: e.widget.offsetHeight || 300,
+    // 非表示中（キャラクター選択画面など）はoffsetが0になるため、指定済みの大きさを使う
+    w: e.widget.offsetWidth || parseFloat(e.widget.style.width) || 460,
+    h: e.widget.offsetHeight || parseFloat(e.widget.style.height) || 300,
   }));
 }
 
