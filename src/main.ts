@@ -2342,6 +2342,9 @@ function startTutorial(): void {
   PLAYER_MAX_HP     = char.hp;
   runPlayerHp       = PLAYER_MAX_HP;
   currentStageIndex = 0;
+  // 前のランのキャッシュを持ち込まない（チュートリアルでは通貨を扱わない）
+  runCash           = 0;
+  updateCashLabel();
 
   hideOverlay();
   closeRewardModal();
