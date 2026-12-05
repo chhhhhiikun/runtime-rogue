@@ -100,7 +100,7 @@
 
 | No. | 内容 | 関連 | 状況 |
 |---|---|---|---|
-| 1 | 戦闘中にメインメニューへ戻っても、戦闘が裏で続く | RUN-011 | [Issue #1](https://github.com/chhhhhiikun/runtime-rogue/issues/1)（v0.4.5で修正、確認待ち） |
+| 1 | 戦闘中にメインメニューへ戻っても、戦闘が裏で続く | RUN-011 | [Issue #1](https://github.com/chhhhhiikun/runtime-rogue/issues/1)（v0.4.5で修正、対処確認OK） |
 | 2 | `endTurn()`の後に、Main Clock不足・エラー・`forceQuit()`・`cycler()`で終わると、敵の行動パターンの位置が保存されず、同じ行動が繰り返される可能性がある | TRN-004 | 未確認 |
 | 3 | 追加ドローのプラグイン（毎ターン+1）が、1ターン目に反映されない | BTL-003 | 未確認 |
 | 4 | AUTOの説明文は「`endTurn()`到達時に再実行」だが、実際は到達しなくても繰り返す。Main Clock不足では進まないまま繰り返し続ける | AUT-001, 003 | 未確認 |

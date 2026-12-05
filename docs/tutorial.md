@@ -60,4 +60,4 @@
 | 2 | TUT-002 | 通常プレイの後に始めると、プラグインやカードの強化が持ち越される | 未再現 |
 | 3 | STP-6 | `heavyBlock` `burst` `recover` が手札にあるが、説明文では触れていない | 未再現 |
 | 4 | STP-4 | 説明は「Disposable」だが、画面のタグは「Disp」と表示される | 未再現 |
-| 5 | TUT-002 | 通常プレイの後に始めると、前のランのキャッシュの値が表示されたままになる | [Issue #4](https://github.com/chhhhhiikun/runtime-rogue/issues/4)（v0.4.5で修正、確認待ち） |
+| 5 | TUT-002 | 通常プレイの後に始めると、前のランのキャッシュの値が表示されたままになる | [Issue #4](https://github.com/chhhhhiikun/runtime-rogue/issues/4)（v0.4.5で修正、対処確認OK） |
