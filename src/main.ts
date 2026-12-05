@@ -3425,6 +3425,7 @@ document.getElementById("add-main-btn")!.addEventListener("click", () => {
   const x    = last ? parseFloat(last.widget.style.left) + 30 : 700;
   const y    = last ? parseFloat(last.widget.style.top)  + 30 : 20;
   addEditor("", "", x, y, "main").editor.focus();
+  saveEditorState(); // 入力しないまま再読み込みしても残るように、追加の時点で保存する
 });
 
 document.getElementById("add-lib-btn")!.addEventListener("click", () => {
@@ -3432,6 +3433,7 @@ document.getElementById("add-lib-btn")!.addEventListener("click", () => {
   const x    = last ? parseFloat(last.widget.style.left) + 30 : 700;
   const y    = last ? parseFloat(last.widget.style.top)  + 30 : 20;
   addEditor("", LIBRARY_INITIAL_CODE, x, y, "library").editor.focus();
+  saveEditorState(); // 入力しないまま再読み込みしても残るように、追加の時点で保存する
 });
 
 document.getElementById("editor-preset-btn")!.addEventListener("click", showPresetModal);
