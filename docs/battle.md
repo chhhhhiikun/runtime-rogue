@@ -111,5 +111,5 @@ AUTOがオンの間は、「ターン終了」ボタンを押せません（AUT-
 | 5 | 使い捨てカードを2枚持つと、1回の使用で2枚とも手元から消える | END-007 | 未確認 |
 | 6 | ウェアウルフの自己修復が、画面の敵HPに反映されない | ― | 未確認 |
 | 7 | 強化した`oddsBoost()`の効果が、RUNをまたぐと未強化の値になる | ― | 未確認 |
-| 8 | AUTO中の手動操作で、AUTOが点灯したまま停止する | AUT-005 | [Issue #7](https://github.com/chhhhhiikun/runtime-rogue/issues/7)（v0.4.5で修正、確認待ち） |
+| 8 | AUTO中の手動操作で、AUTOが点灯したまま停止する | AUT-005 | [Issue #7](https://github.com/chhhhhiikun/runtime-rogue/issues/7)（v0.4.5で修正、対処確認OK） |
 | 8 | 報酬カードを「スキップ」すると、マップに戻る裏で、次の戦闘の開始処理も動く | END-004 | 未確認 |
