@@ -1849,6 +1849,9 @@ function run(req: RunRequest): RunResult {
       finalDrawPile: runtimeDrawPile,
       finalDiscardPile: runtimeDiscardPile,
       disposedCardIds: disposedCardIds.length > 0 ? disposedCardIds : undefined,
+      // 実行エラーでも、エラーまでに行ったdeploy()の結果（デプロイ済み・Main Clock消費）は反映する
+      finalDeployedCardIds: deployedCardIds,
+      finalEnergy: state.energy,
     };
   }
 }
