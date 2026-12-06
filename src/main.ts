@@ -2365,7 +2365,38 @@ async function showTutorialFollowUp(tip: string): Promise<void> {
   };
 }
 
+// ── ウィンドウ配置（チュートリアルは初期配置から始め、終了後に元の配置へ戻す） ──
+// エディタは別管理（作り直し・保存）なので、ここでは固定の6枚だけを扱う
+const LAYOUT_WIDGET_IDS = ["w-enemy", "w-player", "w-log", "w-deck", "w-console", "w-daemon"];
+type WidgetLayout = Record<string, { left: string; top: string; width: string; height: string }>;
+
+function captureWidgetLayout(): WidgetLayout {
+  const layout: WidgetLayout = {};
+  for (const id of LAYOUT_WIDGET_IDS) {
+    const w = document.getElementById(id);
+    if (w) layout[id] = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
+  }
+  return layout;
+}
+
+function applyWidgetLayout(layout: WidgetLayout): void {
+  for (const [id, s] of Object.entries(layout)) {
+    const w = document.getElementById(id);
+    if (!w) continue;
+    w.style.left = s.left;
+    w.style.top = s.top;
+    w.style.width = s.width;
+    w.style.height = s.height;
+  }
+  daemonEditor?.layout();
+}
+
+let defaultWidgetLayout: WidgetLayout = {}; // 起動直後（利用者が動かす前）の配置。作成後に記録する
+let layoutBeforeTutorial: WidgetLayout | null = null;
+
 function startTutorial(): void {
+  layoutBeforeTutorial = captureWidgetLayout();
+  applyWidgetLayout(defaultWidgetLayout);
   tutorialMode      = true;
   tutorialStepIndex = 0;
   activeStages      = TUTORIAL_STEPS.map(s => s.stage);
@@ -2402,6 +2433,10 @@ function endTutorialAndReturn(): void {
   removeTutorialHintWidget();
   clearAllEditors();
   restoreEditorsFromStorage();
+  if (layoutBeforeTutorial) {
+    applyWidgetLayout(layoutBeforeTutorial); // チュートリアル前の配置に戻す
+    layoutBeforeTutorial = null;
+  }
   // ステップ7で空にしたDaemonも、開始前の保存内容に戻す（戻さないと、次に編集したときに保存内容が上書きされる）
   setCode(daemonEditor, loadDaemonCode() ?? "");
   showCharSelectScreen();
@@ -3469,6 +3504,7 @@ buildLogWidget();
 buildDeckWidget();
 buildConsoleWidget();
 buildDaemonWidget();
+defaultWidgetLayout = captureWidgetLayout();
 
 // エディタ復元 or デフォルト
 function clearAllEditors(): void {
