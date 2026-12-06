@@ -11,6 +11,7 @@ import { LESSONS, type LessonDef } from "./game/lessons";
 import { Deck } from "./game/deck";
 import { applyAction } from "./game/actions";
 import { askConfirm, isConfirmOpen } from "./ui/confirm";
+import { mountBuildInfo } from "./ui/buildInfo";
 import { runUserCode, cancelUserCode, type UnlockFunctions, type DeckSnapshot } from "./sandbox/runCode";
 import type { RunResult } from "./sandbox/worker";
 import { PLUGINS, getPlugin, type PluginEffect } from "./game/plugins";
@@ -3505,6 +3506,7 @@ buildDeckWidget();
 buildConsoleWidget();
 buildDaemonWidget();
 defaultWidgetLayout = captureWidgetLayout();
+mountBuildInfo(); // 画面右下のビルド情報（バージョン・ブランチ・コミットID）
 
 // エディタ復元 or デフォルト
 function clearAllEditors(): void {
