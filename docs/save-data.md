@@ -1,6 +1,6 @@
 # 保存データ 仕様書
 
-- 対象バージョン: v0.4.5
+- 対象バージョン: v0.4.6
 - 根拠: ソースコードの読解。「再現済み」と書いた項目だけ、開発版のブラウザで確認しています
 - 範囲: ゲームが保存するデータの内容、保存のタイミング、保持される範囲
 
@@ -57,13 +57,13 @@
 
 | No. | 関連 | 内容 | 確認状況 |
 |---|---|---|---|
-| 1 | DAT-05 | エディタを削除しても保存されない。再読み込みすると、削除したエディタが戻る | [Issue #10](https://github.com/chhhhhiikun/runtime-rogue/issues/10)（修正済み、対処確認OK） |
-| 2 | DAT-05 | プリセットを適用しても保存されない。その後に何も操作せず再読み込みすると、適用前の内容に戻る | 再現済み（組み込みの「デフォルト」で確認）。[Issue #14](https://github.com/chhhhhiikun/runtime-rogue/issues/14)（修正済み、対処確認OK） |
+| 1 | DAT-05 | エディタを削除しても保存されない。再読み込みすると、削除したエディタが戻る | [Issue #10](https://github.com/chhhhhiikun/runtime-rogue/issues/10)（v0.4.6で修正、対処確認OK） |
+| 2 | DAT-05 | プリセットを適用しても保存されない。その後に何も操作せず再読み込みすると、適用前の内容に戻る | 再現済み（組み込みの「デフォルト」で確認）。[Issue #14](https://github.com/chhhhhiikun/runtime-rogue/issues/14)（v0.4.6で修正、対処確認OK） |
 | 3 | DAT-06 | チュートリアルを進めた後、Daemonのコードが元に戻らない（[チュートリアル](tutorial.md) 5章 No.1） | 未再現 |
 | 4 | DAT-07 | プリセット名をそのまま画面に埋め込むため、`<`などを含む名前で表示が崩れる可能性がある | 未再現 |
 | 5 | SAV-101 | 保存に失敗しても利用者に伝わらない（例: 購入できたように見えて、残らない） | 未再現（仕様の判断が必要） |
-| 6 | DAT-05 | エディタを追加しても保存されない。何も入力せずに再読み込みすると、追加したエディタが消える | [Issue #13](https://github.com/chhhhhiikun/runtime-rogue/issues/13)（修正済み、対処確認OK） |
-| 7 | DAT-07 | キャラクター選択画面でプリセットを保存すると、エディタの大きさが初期値になる | [Issue #16](https://github.com/chhhhhiikun/runtime-rogue/issues/16)（修正済み、対処確認OK） |
+| 6 | DAT-05 | エディタを追加しても保存されない。何も入力せずに再読み込みすると、追加したエディタが消える | [Issue #13](https://github.com/chhhhhiikun/runtime-rogue/issues/13)（v0.4.6で修正、対処確認OK） |
+| 7 | DAT-07 | キャラクター選択画面でプリセットを保存すると、エディタの大きさが初期値になる | [Issue #16](https://github.com/chhhhhiikun/runtime-rogue/issues/16)（v0.4.6で修正、対処確認OK） |
 
 ### No.2の再現手順
 
