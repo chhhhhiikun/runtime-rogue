@@ -2402,6 +2402,8 @@ function endTutorialAndReturn(): void {
   removeTutorialHintWidget();
   clearAllEditors();
   restoreEditorsFromStorage();
+  // ステップ7で空にしたDaemonも、開始前の保存内容に戻す（戻さないと、次に編集したときに保存内容が上書きされる）
+  setCode(daemonEditor, loadDaemonCode() ?? "");
   showCharSelectScreen();
 }
 
