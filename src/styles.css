@@ -1550,3 +1550,20 @@ body {
 }
 .confirm-message { margin-bottom: 18px; line-height: 1.6; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ビルド情報（右下）。ポップアップ（9998〜10000）より手前に出し、どの画面でも見えるようにする。
+   クリックでコピーできるよう、クリックは受け付ける。ウィンドウのリサイズ用の角から離すため、右端から余白を空ける */
+#build-info {
+  position: fixed;
+  right: 36px;
+  bottom: 10px;
+  z-index: 10001;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  opacity: 0.7;
+  cursor: pointer;
+  user-select: text;
+  text-shadow: 0 0 4px var(--bg);
+}
+#build-info:hover { opacity: 1; color: var(--text); }

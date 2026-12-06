@@ -13,6 +13,7 @@
 | [チュートリアル](tutorial.md) | 全7ステップの進行、手札、使える関数 | `TUT` `STP` `TCD` |
 | [Daemonと状態読み取り関数](daemon.md) | Daemon、デプロイ、読み取り関数、CONSOLE | `DAE` `DEP` `FNC` `CON` |
 | [保存データ](save-data.md) | 保存先、保存項目、保存のタイミング | `SAV` `DAT` `NSV` |
+| [ビルド情報の表示](build-info.md) | 画面右下のバージョン、ブランチ、コミットID、クリックでコピー | `BLD` |
 
 ## この仕様書の読み方
 
