@@ -2638,7 +2638,8 @@ async function startBattleInner(): Promise<void> {
   // 毎ターン開始時に3枚ドロー（1ターン目分をここで実行）。
   // チュートリアルはステップごとに専用デッキ全体を最初から手札に持たせたい（例: Step6は5枚）ため、
   // 通常のHAND_SIZEではなくデッキ全体を引く（2ターン目以降は通常通りHAND_SIZE枚のサイクルに戻る）
-  deck.draw(tutorialMode ? deckCards.length : HAND_SIZE);
+  // 通常は、プラグインの追加ドロー（毎ターン分）も1ターン目から加える
+  deck.draw(tutorialMode ? deckCards.length : HAND_SIZE + state.extraDrawPerTurn);
   appendLog(`─── ターン 1 ───`, "sys");
   render(state, deck);
   await showTurnBanner(1);
