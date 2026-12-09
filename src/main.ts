@@ -2191,6 +2191,8 @@ function startGame(characterId: string): void {
   runByteEarned     = 0;
   runActivePluginIds = [];
   runUpgradedCardIds = [];
+  pendingNextBattleEnergyPenalty = null; // 前のランの「次の戦闘のみ」の効果を持ち越さない
+  pendingNextBattleIntentBoost = false;
   runMap            = generateMap(EVENTS.map(e => e.id));
   runCurrentNodeId  = null;
   resetRunLog();
