@@ -633,7 +633,7 @@ function renderPresetList(): void {
     const savedDate = new Date(preset.savedAt).toLocaleString();
     row.innerHTML = `
       <div class="preset-row-info">
-        <span class="preset-row-name">${preset.name}</span>
+        <span class="preset-row-name">${escapeHtml(preset.name)}</span>
         <span class="preset-row-date">${savedDate}</span>
       </div>
       <div class="preset-row-actions">
