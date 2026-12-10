@@ -2410,6 +2410,11 @@ function startTutorial(): void {
   currentStageIndex = 0;
   // 前のランのキャッシュを持ち込まない（チュートリアルでは通貨を扱わない）
   runCash           = 0;
+  // 前のランのリファクタリング・プラグイン・次の戦闘限定の効果も持ち込まない
+  runUpgradedCardIds = [];
+  runActivePluginIds = [];
+  pendingNextBattleEnergyPenalty = null;
+  pendingNextBattleIntentBoost   = false;
   updateCashLabel();
 
   hideOverlay();
