@@ -2087,6 +2087,10 @@ function renderEventScreen(): void {
 
   const choicesEl = document.getElementById("event-choices")!;
   def.choices.forEach((choice, idx) => {
+    // キャッシュを支払う選択肢は、所持キャッシュが足りなければ選べない
+    const cost = Math.max(...choice.outcomes.map(o =>
+      o.effects.reduce((sum, e) => sum + (e.kind === "loseCash" ? e.amount : 0), 0)));
+    const short = runCash < cost;
     const row = document.createElement("div");
     row.className = "shop-lesson-row";
     row.innerHTML = `
@@ -2095,7 +2099,7 @@ function renderEventScreen(): void {
         <span class="shop-lesson-req">${choice.hint}</span>
       </div>
       <div class="shop-lesson-actions">
-        <button class="widget-btn primary" data-choice="${idx}">選ぶ</button>
+        <button class="widget-btn primary" data-choice="${idx}" ${short ? "disabled" : ""}>${short ? "キャッシュ不足" : "選ぶ"}</button>
       </div>
     `;
     choicesEl.appendChild(row);
